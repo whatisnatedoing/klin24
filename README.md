@@ -37,17 +37,6 @@ It plays during the "I love listening to you" scene and quietly ducks the song w
 
 ## Reply box (Supabase)
 
-Until these are set, the reply box only simulates sending.
-
-1. In the Supabase SQL editor, run `supabase.sql`.
-2. In Vercel (and a local `.env`), set:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-3. Her replies appear in the `replies` table. The anon key can only insert, never read.
-
-## Notes
-
-- The page is `noindex`. Anyone with the link can open it, so send it only to her.
-- Browsers block sound until a tap, which is why the film starts behind a Begin button.
-- Respects reduced-motion for smooth scrolling.
-# klin24
+Her reply is saved to the `replies` table in your Supabase project. The page can only add rows (it cannot read any), so nobody can read replies through the page.
+The URL and publishable key are in `src/data/config.js`. To read her reply: Supabase dashboard > Table Editor > `replies`.
+The table and its rules are in `supabase.sql`.
