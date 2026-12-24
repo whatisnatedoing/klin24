@@ -69,11 +69,10 @@ em { font-style: italic; }
 /* ---------- the link ---------- */
 .linkblk { flex-direction: column; gap: 1.3rem; align-items: center; justify-content: center; text-align: center; }
 .klinbtn { pointer-events: none; display: inline-flex; align-items: center; gap: 0.7rem; padding: 1rem 2.4rem 1.1rem; border-radius: 999px;
-  font: italic 400 clamp(2rem, 8vw, 2.8rem)/1 var(--serif); background: linear-gradient(180deg, #6a8fff, #2a56ff);
-  box-shadow: 0 0 70px rgba(60, 110, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.4); transition: transform 0.25s, box-shadow 0.25s; }
+  font: italic 400 clamp(2rem, 8vw, 2.6rem)/1 var(--serif); background: #fff; color: #0c2a9c; transition: background 0.25s; }
 .klinbtn i { font-style: normal; font-family: var(--sans); font-size: 0.7em; }
 .linkblk.live .klinbtn { pointer-events: auto; }
-.klinbtn:hover, .klinbtn:focus-visible { transform: translateY(-2px) scale(1.02); box-shadow: 0 0 90px rgba(90, 140, 255, 1), inset 0 1px 0 rgba(255, 255, 255, 0.5); outline: none; }
+.klinbtn:hover, .klinbtn:focus-visible { background: #dbe8ff; outline: none; }
 .url { font: 600 0.78rem/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--soft); }
 .built { position: absolute; left: 0; right: 0; bottom: calc(22px + env(safe-area-inset-bottom)); text-align: center;
   font: 600 0.72rem/1 var(--sans); letter-spacing: 0.32em; text-transform: uppercase; color: rgba(225, 236, 255, 0.5); }
@@ -116,7 +115,7 @@ em { font-style: italic; }
   font-style: italic;
   font-size: clamp(3.4rem, 15vw, 5.4rem);
   line-height: 1;
-  text-shadow: 0 0 40px rgba(110, 160, 255, 0.8);
+  text-shadow: none;
 }
 .gate .sub {
   color: var(--soft);
@@ -127,13 +126,11 @@ em { font-style: italic; }
   width: 5.6rem;
   height: 5.6rem;
   border-radius: 50%;
-  border: 1px solid var(--line);
-  background: rgba(120, 160, 255, 0.14);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  border: 0;
+  background: #fff;
+  color: #0c2a9c;
   font-style: italic;
   font-size: 1.3rem;
-  box-shadow: 0 0 40px rgba(60, 110, 255, 0.5);
   transition: background 0.4s, opacity 0.6s;
 }
 .begin:disabled {
@@ -142,13 +139,13 @@ em { font-style: italic; }
 }
 .begin:not(:disabled):hover,
 .begin:not(:disabled):focus-visible {
-  background: rgba(150, 185, 255, 0.28);
+  background: #dbe8ff;
   outline: none;
 }
 .pct {
   font-style: normal;
   font-size: 1rem;
-  color: var(--soft);
+  color: #0c2a9c;
   font-variant-numeric: tabular-nums;
 }
 
@@ -183,7 +180,7 @@ em { font-style: italic; }
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 6px rgba(0, 10, 60, 0.7));
+  
 }
 .snd .x {
   display: none;

@@ -135,10 +135,8 @@ export default function App() {
       <div className="layer">
         <div className="blk pos-c linkblk" ref={linkEl}>
           <a className="klinbtn" href={CONFIG.link.url} target="_blank" rel="noopener noreferrer">
-            <span>{CONFIG.link.label}</span>
-            <i>↗</i>
+            {CONFIG.link.label}
           </a>
-          <span className="url">{CONFIG.link.shown}</span>
           <footer className="built">{CONFIG.footer}</footer>
         </div>
       </div>

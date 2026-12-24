@@ -237,12 +237,9 @@ function wordCanvas(o) {
       x.shadowColor = 'rgba(70,120,255,.9)'
       x.shadowBlur = fs * 0.06
     } else {
-      g.addColorStop(0, '#ffffff')
-      g.addColorStop(0.5, '#dbe6ff')
-      g.addColorStop(1, '#5f8dff')
-      x.fillStyle = g
-      x.shadowColor = 'rgba(60,110,255,.55)'
-      x.shadowBlur = fs * 0.1
+      x.fillStyle = '#ffffff'
+      x.shadowColor = 'rgba(8,30,130,.35)'
+      x.shadowBlur = fs * 0.06
     }
     const draw = (t, px) => (o.out ? x.strokeText(t, px, base) : x.fillText(t, px, base))
     const startX = pad + (maxW * k - p.total * k) / 2
@@ -618,7 +615,7 @@ F.strip = (o, seg, ch) => {
     base.renderOrder = RO + 1
     base.scale.set(SW, SH, 1)
     g.add(base)
-    ents.push({ m: bm, base: 1, near: [3, 9], item: g })
+    ents.push({ m: bm, base: 1, near: [2, 6], item: g })
     const gm = new THREE.MeshBasicMaterial({ map: frameGlow(SW / SH, 0.04).tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 })
     const gl = new THREE.Mesh(unit, gm)
     gl.position.z = -0.06
@@ -626,7 +623,7 @@ F.strip = (o, seg, ch) => {
     const fgl = frameGlow(SW / SH, 0.04)
     gl.scale.set(SW * (1 + fgl.padX * 2), SH * (1 + fgl.padY * 2), 1)
     g.add(gl)
-    ents.push({ m: gm, base: 0.45, near: [3, 9], item: g })
+    ents.push({ m: gm, base: 0.45, near: [2, 6], item: g })
     const keys = [
       { k: STRIP_PHOTOS[k % STRIP_PHOTOS.length], vid: false },
       { k: STRIP_CLIPS[k % STRIP_CLIPS.length], vid: true },
@@ -640,7 +637,7 @@ F.strip = (o, seg, ch) => {
       mesh.scale.set(FW, FH, 1)
       mesh.position.set(0, j === 0 ? SH / 2 - GAP - FH / 2 : -SH / 2 + GAP + FH / 2, 0.02)
       g.add(mesh)
-      const ent = { m: fm, base: 1, near: [3, 9], vid: f.vid ? vid(f.k) : null, poster: f.k, item: g }
+      const ent = { m: fm, base: 1, near: [2, 6], vid: f.vid ? vid(f.k) : null, poster: f.k, item: g }
       ents.push(ent)
       loadTex(f.vid ? posterUrl(f.k) : photoUrl(f.k), ch).then((t) => {
         if (ch.dead || !t) return
@@ -664,7 +661,7 @@ F.strip = (o, seg, ch) => {
     nmesh.scale.set(1.6, 0.3, 1)
     nmesh.position.set(-SW / 2 + 1.0, 0, 0.03)
     g.add(nmesh)
-    ents.push({ m: nm, base: 0.9, near: [3, 9], item: g })
+    ents.push({ m: nm, base: 0.9, near: [2, 6], item: g })
     g._k = k
     items.push(g)
     group.add(g)
@@ -677,8 +674,8 @@ F.strip = (o, seg, ch) => {
       items.forEach((g) => {
         const k = g._k
         const side = k % 2 ? 1 : -1
-        const xo = Math.max(2.1, cwRef * 0.29)
-        g.position.set(side * xo + Math.sin(k * 2.1) * 0.5, visH(13.5) * 0.17 + Math.sin(k * 1.7) * 0.7, seg.Z - 4 - k * 5.4)
+        const xo = Math.max(1.15, cwRef * 0.2)
+        g.position.set(side * xo + Math.sin(k * 2.1) * 0.5, visH(13.5) * 0.1 + Math.sin(k * 1.7) * 0.5, seg.Z - 4 - k * 5.4)
         g.rotation.set(0, -side * (0.34 + Math.sin(k) * 0.08), side * 0.05 + Math.sin(k * 1.3) * 0.03)
         g._r = g.rotation.y
         g._y = g.position.y
