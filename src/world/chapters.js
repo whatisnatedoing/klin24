@@ -6,11 +6,11 @@ const word = (text, o) => ({ t: 'word', text, ...o })
 const cut = (k, o) => ({ t: 'cut', k, ...o })
 const card = (k, o) => ({ t: 'card', k, ...o })
 const vcard = (k, o) => ({ t: 'card', k, vid: true, ...o })
-const BLUE = '#2a56ff'
-const CYAN = '#00b4ff'
-const VIOLET = '#6b3dff'
-const WARM = '#ff7a2f'
-const ROSE = '#ff3d7a'
+const BLUE = '#4f86ff'
+const CYAN = '#8fd8ff'
+const VIOLET = '#7f8dff'
+const WARM = '#d6ecff'
+const ROSE = '#b7c6ff'
 
 export const CHAPTERS = [
   // 1
@@ -20,10 +20,10 @@ export const CHAPTERS = [
       orb(-0.1, 0.1, -30, 1.7, BLUE, 0.95),
       orb(0.5, 0.4, -22, 1.0, CYAN, 0.85),
       orb(-0.55, 0.0, -24, 1.1, VIOLET, 0.75),
-      word('KLIN', { X: 0, Y: 0.3, z: -9, w: 0.86 }),
-      cut('hey', { X: 0, Yb: -0.5, z: 0, h: 0.76 }),
+      word('KLIN', { X: 0, Y: 0.4, z: -9, w: 0.86 }),
+      cut('hey', { X: 0, Yb: -0.24, z: 0, h: 0.58 }),
     ],
-    cams: [{ dz: 0 }, { dz: -3 }],
+    cams: [{ dz: 0 }, { dz: -1.6 }],
     blocks: [
       { intro: true, hero: true, html: 'Hey Baby Klin<span class="nx">nnnnn</span>,' },
       { t: 'guess who woke up *24* today??!!!', style: 'zoom', sz: 'xl' },
@@ -37,9 +37,9 @@ export const CHAPTERS = [
       orb(0.55, -0.15, -18, 1.3, WARM, 0.9),
       orb(-0.5, 0.35, -26, 1.4, BLUE, 0.9),
       orb(0.3, 0.45, -12, 0.7, ROSE, 0.6),
-      card('camel', { X: 0, Y: 0.06, z: 0, h: 0.68, rotY: 0.1, round: 0.07 }),
+      card('camel', { X: 0, Y: 0.05, z: 0, h: 0.62, rotY: 0.1, round: 0.07 }),
     ],
-    cams: [{ x: -0.04, dz: 0 }, { x: 0.05, dz: -4 }],
+    cams: [{ x: -0.04, dz: 0 }, { x: 0.05, dz: -2.2 }],
     blocks: [
       { t: "Gosh, you're an amazing woman.", style: 'mask', sz: 'l' },
       { t: "There's a million things I could tell you about how special you are to me, and they still won't scratch the surface.", style: 'focus' },
@@ -55,14 +55,14 @@ export const CHAPTERS = [
       orb(-0.4, 0.2, -30, 1.5, BLUE, 0.9, 1.15),
       orb(0.4, 0.1, -24, 1.4, VIOLET, 0.8, 2.3),
       orb(-0.4, 0.3, -30, 1.5, CYAN, 0.8, 2.3),
-      word('MY', { X: 0, Y: 0.22, z: -14, w: 0.7 }),
-      word('FAVORITE', { X: 0, Y: 0.22, z: -14, w: 0.98, pan: 1.15 }),
-      word('PERSON', { X: 0, Y: 0.22, z: -14, w: 0.98, pan: 2.3 }),
-      cut('sunset', { X: 0.04, Yb: -0.5, z: 0, h: 0.72 }),
-      cut('leopard', { X: 0, Yb: -0.5, z: 0, h: 0.5, pan: 1.15 }),
-      cut('burgundy', { X: 0, Yb: -0.5, z: 0, h: 0.74, pan: 2.3 }),
+      word('MY', { X: 0, Y: 0.37, z: -14, w: 0.7 }),
+      word('FAVORITE', { X: 0, Y: 0.37, z: -14, w: 0.98, pan: 1.15 }),
+      word('PERSON', { X: 0, Y: 0.37, z: -14, w: 0.98, pan: 2.3 }),
+      cut('sunset', { X: 0.04, Yb: -0.5, z: 0, h: 0.64 }),
+      cut('leopard', { X: 0, Yb: -0.17, z: 0, h: 0.42, pan: 1.15 }),
+      cut('burgundy', { X: 0, Yb: -0.5, z: 0, h: 0.64, pan: 2.3 }),
     ],
-    cams: [{ x: 0, at: 0.06 }, { x: 0.05, dz: -2, at: 0.26 }, { x: 1.15, yaw: -0.05, at: 0.42 }, { x: 1.2, dz: -2, at: 0.58 }, { x: 2.3, yaw: -0.05, at: 0.74 }, { x: 2.35, dz: -2, at: 0.95 }],
+    cams: [{ x: 0, at: 0.06 }, { x: 0.05, dz: -1.5, at: 0.34 }, { x: 1.15, at: 0.45 }, { x: 1.2, dz: -1.5, at: 0.52 }, { x: 2.3, at: 0.64 }, { x: 2.35, dz: -1.5, at: 0.95 }],
     blocks: [
       { t: "Asides my nuclear family, you're my *favorite* person in the whole wide world.", style: 'words' },
       { t: 'Well hopefully someday I won\'t need to "asides my nuclear family", cause you\'d be it.', style: 'rise' },
@@ -77,11 +77,11 @@ export const CHAPTERS = [
     objs: [
       orb(-0.5, 0.0, -22, 1.3, BLUE, 0.95),
       orb(0.5, 0.35, -18, 1.0, CYAN, 0.9),
-      word('MUSE', { X: 0, Y: 0.34, z: -16, w: 0.9 }),
-      card('reddoor', { X: -0.2, Y: 0.1, z: -3, h: 0.4, rotY: 0.28, rotZ: 0.05, round: 0.06 }),
-      vcard('outfit', { X: 0.2, Y: 0.06, z: 3, h: 0.42, rotY: -0.28, rotZ: -0.05, round: 0.06 }),
+      word('MUSE', { X: 0, Y: 0.4, z: -16, w: 0.9 }),
+      card('reddoor', { X: -0.2, Y: 0.03, z: -3, h: 0.38, rotY: 0.28, rotZ: 0.05, round: 0.06 }),
+      vcard('outfit', { X: 0.2, Y: 0.0, z: 3, h: 0.4, rotY: -0.28, rotZ: -0.05, round: 0.06 }),
     ],
-    cams: [{ x: -0.05 }, { x: 0.05, dz: -3 }, { x: 0, dz: -6 }],
+    cams: [{ x: -0.05 }, { x: 0.05, dz: -1.5 }, { x: 0, dz: -3 }],
     blocks: [
       { t: "You're my creative *muse*.", style: 'words', cls: 'glass' },
       { t: 'I want to tell you about every idea that pops into my head.', style: 'rise', cls: 'glass' },
@@ -94,10 +94,10 @@ export const CHAPTERS = [
       orb(0, 0.1, -26, 2.0, VIOLET, 0.95),
       orb(0.5, -0.2, -20, 1.2, ROSE, 0.7),
       orb(-0.5, 0.3, -20, 1.2, BLUE, 0.9),
-      word('SOFT', { X: 0, Y: 0.33, z: -16, w: 0.8, show: [0, 2] }),
-      card('bluedress', { X: 0, Y: 0.05, z: 0, h: 0.62, rotY: -0.12, round: 0.07, show: [0, 2] }),
+      word('SOFT', { X: 0, Y: 0.4, z: -16, w: 0.8, show: [0, 2] }),
+      card('bluedress', { X: 0, Y: 0.03, z: 0, h: 0.5, rotY: -0.12, round: 0.07, show: [0, 2] }),
     ],
-    cams: [{}, { dz: -2 }, { dz: -4 }],
+    cams: [{}, { dz: -1 }, { dz: -2 }],
     blocks: [
       { t: "You're the most vulnerable I've ever been with a person.", style: 'type' },
       { t: 'I never thought I had or could even have this level of softness until I met you.', style: 'type' },
@@ -113,7 +113,7 @@ export const CHAPTERS = [
       word('W RLD', { X: 0, Y: 0.2, z: -6, w: 0.84, gap: true }),
       { t: 'pill', k: 'grad' },
     ],
-    cams: [{ dz: 0, at: 0.1 }, { dz: -26, x: -0.092, y: 0.275, at: 0.6 }],
+    cams: [{ dz: 0, at: 0.3 }, { dz: -26, xc: -0.161, y: 0.275, at: 0.78 }],
     blocks: [
       { t: 'and now I just want to kick everybody out', style: 'rise' },
       { t: 'and give you the *world*.', style: 'zoom', sz: 'l' },
@@ -127,13 +127,11 @@ export const CHAPTERS = [
       orb(0.5, 0.2, -24, 1.3, CYAN, 0.9),
       orb(-0.5, -0.1, -30, 1.5, BLUE, 0.95),
       orb(0.5, 0.2, -24, 1.3, VIOLET, 0.8, 1.15),
-      orb(0.5, 0.2, -24, 1.3, CYAN, 0.8, 2.3),
-      word('YEARS', { X: 0, Y: 0.24, z: -13, w: 1.0, rotZ: -0.12 }),
+      word('YEARS', { X: 0, Y: 0.4, z: -13, w: 1.0, rotZ: -0.1 }),
       cut('hallway', { X: 0.06, Yb: -0.5, z: 0, h: 0.8 }),
-      card('hallmirror', { X: 0, Y: 0.04, z: 0, h: 0.66, rotY: -0.22, rotZ: 0.04, round: 0.06, pan: 1.15 }),
-      vcard('mirror23', { X: 0, Y: 0.04, z: 0, h: 0.66, rotY: 0.22, rotZ: -0.04, round: 0.06, pan: 2.3 }),
+      card('hallmirror', { X: 0, Y: 0.1, z: 0, h: 0.6, rotY: -0.22, rotZ: 0.04, round: 0.06, pan: 1.15 }),
     ],
-    cams: [{ x: 0, at: 0.1 }, { x: 0.05, at: 0.3 }, { x: 1.15, yaw: -0.05, at: 0.55 }, { x: 2.3, yaw: -0.05, at: 0.9 }],
+    cams: [{ x: 0, at: 0.14 }, { x: 0.05, at: 0.38 }, { x: 1.15, at: 0.64 }, { x: 1.17, at: 0.92 }],
     blocks: [
       { t: "It's going to be *4 years* since I've known you next year,", style: 'words' },
       { t: "and I can't believe how fast time flies.", style: 'slide' },
@@ -146,10 +144,10 @@ export const CHAPTERS = [
     objs: [
       orb(0, 0.1, -26, 1.8, BLUE, 1),
       orb(0.5, 0.4, -20, 1.0, CYAN, 0.9),
-      word('QUEEN', { X: 0, Y: 0.3, z: -12, w: 0.98 }),
-      cut('stare', { X: -0.02, Yb: -0.5, z: 0, h: 0.5 }),
+      word('QUEEN', { X: 0, Y: 0.41, z: -12, w: 0.98 }),
+      cut('stare', { X: -0.02, Yb: -0.12, z: 0, h: 0.48 }),
     ],
-    cams: [{ dz: 0 }, { dz: -4 }, { dz: -8 }],
+    cams: [{ dz: 0 }, { dz: -1 }, { dz: -2 }],
     blocks: [
       { t: 'I know I stress you out a whole lot and can be very stubborn sometimes,', style: 'rise' },
       { t: "but like I said, I'm working on stressing you less,", style: 'mask' },
@@ -174,14 +172,12 @@ export const CHAPTERS = [
       orb(-0.5, 0.3, -28, 1.4, BLUE, 0.9),
       orb(0.4, 0.0, -24, 1.4, WARM, 0.8, 1.15),
       orb(0.4, 0.0, -24, 1.4, VIOLET, 0.85, 2.3),
-      orb(0.4, 0.0, -24, 1.4, ROSE, 0.85, 3.45),
       word('THE BEST', { X: 0, Y: 0.27, z: -14, w: 0.98, rotZ: -0.1, lines: ['THE', 'BEST'] }),
-      cut('tiedye', { X: 0, Yb: -0.5, z: 0, h: 0.7 }),
+      cut('tiedye', { X: 0, Yb: -0.4, z: 0, h: 0.66 }),
       vcard('scrubsvid', { X: 0, Y: 0.04, z: 0, h: 0.66, rotY: 0.2, round: 0.06, pan: 1.15 }),
       vcard('fleece', { X: 0, Y: 0.04, z: 0, h: 0.66, rotY: -0.2, round: 0.06, pan: 2.3 }),
-      cut('headwrap', { X: -0.04, Yb: -0.5, z: 0, h: 0.68, pan: 3.45 }),
     ],
-    cams: [{ x: 0, at: 0.1 }, { x: 1.15, yaw: -0.05, at: 0.4 }, { x: 2.3, yaw: -0.05, at: 0.65 }, { x: 3.45, yaw: -0.05, at: 0.9 }],
+    cams: [{ x: 0, at: 0.17 }, { x: 1.15, at: 0.5 }, { x: 2.3, at: 0.83 }],
     blocks: [
       { t: 'Crossing paths with you has been one of the *best* things to ever happen to me,', style: 'words' },
       { t: "and I can't wait till I'm able to show you", style: 'slide' },
@@ -197,12 +193,12 @@ export const CHAPTERS = [
       orb(0.5, -0.3, -20, 1.2, ROSE, 0.8),
       orb(0.5, -0.3, -20, 1.2, BLUE, 0.9, 1.15),
       orb(-0.4, 0.3, -24, 1.2, CYAN, 0.8, 2.3),
-      word('KLIN', { X: 0, Y: 0.26, z: -13, w: 0.98, out: true }),
-      word('KLIN', { X: 0, Y: 0.26, z: -13, w: 0.98, out: true, pan: 1.15 }),
-      word('KLIN', { X: 0, Y: 0.26, z: -13, w: 0.98, out: true, pan: 2.3 }),
-      vcard('glassessnap', { X: 0, Y: 0.05, z: 0, h: 0.66, rotY: 0.12, round: 0.07 }),
-      cut('glasses1', { X: -0.02, Yb: -0.5, z: 0, h: 0.68, pan: 1.15 }),
-      cut('glasses2', { X: 0.02, Yb: -0.5, z: 0, h: 0.68, pan: 2.3 }),
+      word('KLIN', { X: 0, Y: 0.4, z: -13, w: 0.98, out: true }),
+      word('KLIN', { X: 0, Y: 0.4, z: -13, w: 0.98, out: true, pan: 1.15 }),
+      word('KLIN', { X: 0, Y: 0.4, z: -13, w: 0.98, out: true, pan: 2.3 }),
+      vcard('glassessnap', { X: 0, Y: 0.14, z: 0, h: 0.62, rotY: 0.12, round: 0.07 }),
+      cut('glasses1', { X: -0.02, Yb: -0.14, z: 0, h: 0.48, pan: 1.15 }),
+      cut('glasses2', { X: 0.02, Yb: -0.14, z: 0, h: 0.48, pan: 2.3 }),
     ],
     cams: [{ x: 0, at: 0.08 }, { x: 0.05, at: 0.3 }, { x: 1.15, yaw: -0.05, at: 0.45 }, { x: 1.2, at: 0.6 }, { x: 2.3, yaw: -0.05, at: 0.75 }, { x: 2.35, at: 0.95 }],
     blocks: [
@@ -224,10 +220,10 @@ export const CHAPTERS = [
       orb(-0.4, 0.3, -28, 1.4, CYAN, 0.8, 1.15),
       word('PERFECT', { X: 0, Y: 0.28, z: -14, w: 0.98 }),
       word('PERFECT', { X: 0, Y: 0.28, z: -14, w: 0.98, pan: 1.15, out: true }),
-      cut('couch', { X: 0, Yb: -0.52, z: 0, h: 0.66 }),
-      cut('ruffle', { X: 0, Yb: -0.54, z: 0, h: 0.72, pan: 1.15 }),
+      cut('couch', { X: -0.07, Yb: -0.52, z: 0, h: 0.6 }),
+      cut('ruffle', { X: 0, Yb: -0.4, z: 0, h: 0.62, pan: 1.15 }),
     ],
-    cams: [{ x: 0, at: 0.12 }, { x: 0.05, dz: -2, at: 0.35 }, { x: 1.15, yaw: -0.05, at: 0.62 }, { x: 1.2, dz: -3, at: 0.9 }],
+    cams: [{ x: 0, at: 0.12 }, { x: 0.05, dz: -2, at: 0.35 }, { x: 1.15, at: 0.62 }, { x: 1.2, dz: -2, at: 0.9 }],
     blocks: [
       { t: "I've never met anyone that I really like and makes me want to be better spiritually.", style: 'focus' },
       { t: "That's how I know there's something special about you.", style: 'rise' },
@@ -280,7 +276,7 @@ export const CHAPTERS = [
     ],
     cams: [{ dz: 0 }, { dz: -5 }],
     blocks: [
-      { t: 'Happy Birthday Nankling Christabel Andrew.', style: 'mask' },
+      { t: 'Happy Birthday Nankling Christabel Andrew.', style: 'mask', pos: 't' },
       { t: "You're an *angel*.", style: 'words', sz: 'xl' },
     ],
   },

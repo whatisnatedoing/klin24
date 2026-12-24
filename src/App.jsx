@@ -41,7 +41,7 @@ export default function App() {
     const text = createText(layer.current, linkEl.current)
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const l = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: !reduce })
+    const l = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, smoothWheel: !reduce })
     lenis.current = l
     l.stop()
 
@@ -55,10 +55,15 @@ export default function App() {
     window.__tl = { TOTAL, SEGS: SEGS.map((x) => ({ id: x.c.id, start: x.start, dwell: x.dwell, B: x.c.blocks.length })) }
     const voiceSeg = SEGS.find((s) => s.c.voice)
     let voicePlayed = false
+    let scS = null
     const tick = (time, dtMs) => {
       l.raf(time * 1000)
-      const sc = l.scroll / unit
+      const raw = l.scroll / unit
       const dt = Math.min(0.1, (dtMs || 16) / 1000)
+      // a little extra easing so the camera never stutters with the finger or the wheel
+      if (scS === null || Math.abs(raw - scS) > 160) scS = raw
+      else scS += (raw - scS) * (1 - Math.exp(-dt * 12))
+      const sc = scS
       engine && engine.frame(sc, time, dt)
       text.update(sc)
       window.__sc = sc
@@ -138,7 +143,6 @@ export default function App() {
         </div>
       </div>
       <div className="flash" ref={flash} aria-hidden="true" />
-      <div className="grain" aria-hidden="true" />
       <div className="spacer" style={{ height: `calc(${TOTAL}svh + 100lvh)` }} />
       <div className="ruler" ref={ruler} aria-hidden="true" />
 

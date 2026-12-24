@@ -31,7 +31,7 @@ const clamp01 = (x) => Math.max(0, Math.min(1, x))
 function frames(seg) {
   const cams = seg.c.cams && seg.c.cams.length ? seg.c.cams : [{}]
   const n = cams.length
-  return cams.map((k, j) => ({ at: k.at ?? (n === 1 ? 0.5 : (j + 0.5) / n), x: (k.x || 0) * PANK, y: k.y || 0, dz: k.dz || 0, yaw: k.yaw || 0, roll: k.roll || 0, fov: k.fov || 0 }))
+  return cams.map((k, j) => ({ at: k.at ?? (n === 1 ? 0.5 : (j + 0.5) / n), x: (k.x || 0) * PANK, xc: k.xc || 0, y: k.y || 0, dz: k.dz || 0, yaw: k.yaw || 0, roll: k.roll || 0, fov: k.fov || 0 }))
 }
 const KF = SEGS.map(frames)
 
@@ -58,6 +58,7 @@ function sampleKF(seg, p) {
   }
   return {
     x: lerp(a.x, b.x, t),
+    xc: lerp(a.xc, b.xc, t),
     y: lerp(a.y, b.y, t),
     z: seg.Z + DW + lerp(a.dz, b.dz, t),
     yaw: lerp(a.yaw, b.yaw, t),
@@ -88,6 +89,7 @@ export function cameraAt(sc) {
   const side = seg.i % 2 ? -1 : 1
   return {
     x: lerp(a.x, b.x, sm(t)) + bump * 0.16 * side,
+    xc: lerp(a.xc, b.xc, sm(t)),
     y: lerp(a.y, b.y, sm(t)) + bump * 0.05,
     z: lerp(a.z, b.z, e),
     yaw: lerp(a.yaw, b.yaw, sm(t)) - bump * 0.07 * side,

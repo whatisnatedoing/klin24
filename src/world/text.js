@@ -53,10 +53,10 @@ function html(t, chars) {
 }
 
 const STYLES = {
-  rise: (tl, T) => tl.fromTo(T.p, { y: 46, opacity: 0, filter: 'blur(14px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.26, ease: 'power3.out' }, 0.02),
+  rise: (tl, T) => tl.fromTo(T.p, { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: 'power3.out' }, 0.02),
   mask: (tl, T) => tl.fromTo(T.wi, { yPercent: 120, rotate: 5 }, { yPercent: 0, rotate: 0, duration: 0.22, ease: 'power3.out', stagger: { amount: 0.14 } }, 0.02),
   words: (tl, T) =>
-    tl.fromTo(T.wi, { scale: 2.5, opacity: 0, filter: 'blur(16px)', y: 24 }, { scale: 1, opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.2, ease: 'power3.out', stagger: { amount: 0.16 } }, 0.02),
+    tl.fromTo(T.wi, { scale: 2.5, opacity: 0, y: 24 }, { scale: 1, opacity: 1, y: 0, duration: 0.2, ease: 'power3.out', stagger: { amount: 0.16 } }, 0.02),
   chars: (tl, T) =>
     tl.fromTo(T.c, { rotateX: -100, y: 60, opacity: 0, transformOrigin: '50% 100%' }, { rotateX: 0, y: 0, opacity: 1, duration: 0.16, ease: 'back.out(1.6)', stagger: { amount: 0.17 } }, 0.02),
   scatter: (tl, T) =>
@@ -73,10 +73,10 @@ const STYLES = {
       tl.set(T.caret, { opacity: 0 }, 0.4)
     }
   },
-  focus: (tl, T) => tl.fromTo(T.wi, { opacity: 0.12 }, { opacity: 1, duration: 0.06, ease: 'none', stagger: { amount: 0.42 } }, 0.1).fromTo(T.p, { y: 24, filter: 'blur(8px)' }, { y: 0, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 0),
+  focus: (tl, T) => tl.fromTo(T.wi, { opacity: 0.12 }, { opacity: 1, duration: 0.06, ease: 'none', stagger: { amount: 0.42 } }, 0.1).fromTo(T.p, { y: 24 }, { y: 0, duration: 0.14, ease: 'power2.out' }, 0),
   slide: (tl, T) =>
-    tl.fromTo(T.wi, { x: (i) => (i % 2 ? 150 : -150), opacity: 0, filter: 'blur(10px)' }, { x: 0, opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power3.out', stagger: { amount: 0.14 } }, 0.02),
-  zoom: (tl, T) => tl.fromTo(T.p, { scale: 0.5, opacity: 0, filter: 'blur(18px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.3, ease: 'power3.out' }, 0),
+    tl.fromTo(T.wi, { x: (i) => (i % 2 ? 150 : -150), opacity: 0 }, { x: 0, opacity: 1, duration: 0.2, ease: 'power3.out', stagger: { amount: 0.14 } }, 0.02),
+  zoom: (tl, T) => tl.fromTo(T.p, { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'power3.out' }, 0),
   spaced: (tl, T) => tl.fromTo(T.p, { letterSpacing: '0.45em', opacity: 0 }, { letterSpacing: '0em', opacity: 1, duration: 0.32, ease: 'power2.out' }, 0),
 }
 
@@ -94,7 +94,7 @@ export function createText(layer, linkEl) {
       if (b.link) {
         el = linkEl
         r1 = r0 + seg.dwell * 0.5
-        tl.fromTo(el, { opacity: 0, y: 50, scale: 0.96, filter: 'blur(10px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.3, ease: 'power3.out' }, 0.02)
+        tl.fromTo(el, { opacity: 0, y: 50, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: 'power3.out' }, 0.02)
         tl.to({}, { duration: 0.7 }, 0.3)
         items.push({ el, tl, r0, r1, link: true, u: -1 })
         return
@@ -122,8 +122,8 @@ export function createText(layer, linkEl) {
         tl.to({}, { duration: 0.8 - tl.duration() > 0 ? 0.8 - tl.duration() : 0.001 }, tl.duration())
       }
       // everything leaves differently-ish: most fade up and blur, the zoom flies past her
-      if (style === 'zoom') tl.to(el, { scale: 3.4, opacity: 0, filter: 'blur(14px)', duration: 0.2, ease: 'power2.in' }, 0.8)
-      else tl.to(el, { opacity: 0, y: -26, filter: 'blur(10px)', duration: 0.2, ease: 'power2.in' }, 0.8)
+      if (style === 'zoom') tl.to(el, { scale: 3.4, opacity: 0, duration: 0.2, ease: 'power2.in' }, 0.8)
+      else tl.to(el, { opacity: 0, y: -26, duration: 0.2, ease: 'power2.in' }, 0.8)
       items.push({ el, tl, r0, r1, u: -1 })
     })
   })

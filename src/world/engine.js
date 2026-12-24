@@ -3,10 +3,12 @@ import { CHAPTERS } from './chapters.js'
 import { SEGS, DW, FOV, PANK, cameraAt, blockIndex } from './timeline.js'
 import { CUT, photoUrl, cutUrl, videoUrl, posterUrl } from '../data/manifest.js'
 
-const BG = 0x040716
+const BG = 0x1233b4
 const view = { aspect: 1, w: 1, h: 1 }
 const visH = (d) => 2 * d * Math.tan((FOV * Math.PI) / 360)
 const compW = (d) => visH(d) * Math.min(view.aspect, 0.62)
+// distance between side-by-side moments: a bit more than one screen on any device
+const panBase = (d) => (view.aspect < 0.62 ? compW(d) * PANK : visH(d) * view.aspect * 1.4)
 const sm = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)))
   return t * t * (3 - 2 * t)
@@ -27,8 +29,9 @@ function loadTex(url, ch) {
         url,
         (t) => {
           t.colorSpace = THREE.SRGBColorSpace
-          t.anisotropy = 4
+          t.anisotropy = 2
           e.tex = t
+          try { renderer && renderer.initTexture(t) } catch { /* later */ }
           res(t)
         },
         undefined,
@@ -70,6 +73,48 @@ function radialTex() {
   x.fillStyle = g
   x.fillRect(0, 0, 256, 256)
   return (gen.radial = canvasTex(c))
+}
+function glassTex() {
+  if (gen.glass) return gen.glass
+  const c = document.createElement('canvas')
+  c.width = c.height = 512
+  const x = c.getContext('2d')
+  // body: nearly clear in the middle, milky towards the lower edge
+  let g = x.createRadialGradient(210, 190, 20, 256, 256, 250)
+  g.addColorStop(0, 'rgba(255,255,255,.30)')
+  g.addColorStop(0.55, 'rgba(235,244,255,.16)')
+  g.addColorStop(0.9, 'rgba(210,228,255,.34)')
+  g.addColorStop(1, 'rgba(210,228,255,0)')
+  x.fillStyle = g
+  x.fillRect(0, 0, 512, 512)
+  // thin bright rim, brighter upper-left
+  g = x.createLinearGradient(60, 60, 450, 450)
+  g.addColorStop(0, 'rgba(255,255,255,.85)')
+  g.addColorStop(0.5, 'rgba(255,255,255,.12)')
+  g.addColorStop(1, 'rgba(255,255,255,.4)')
+  x.strokeStyle = g
+  x.lineWidth = 5
+  x.beginPath()
+  x.arc(256, 256, 244, 0, Math.PI * 2)
+  x.stroke()
+  return (gen.glass = canvasTex(c))
+}
+function gemTex() {
+  if (gen.gem) return gen.gem
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const x = c.getContext('2d')
+  const g = x.createRadialGradient(100, 92, 6, 128, 128, 122)
+  g.addColorStop(0, 'rgba(255,255,255,.95)')
+  g.addColorStop(0.18, 'rgba(190,225,255,.95)')
+  g.addColorStop(0.6, 'rgba(255,255,255,.78)')
+  g.addColorStop(0.93, 'rgba(255,255,255,.6)')
+  g.addColorStop(1, 'rgba(255,255,255,0)')
+  x.fillStyle = g
+  x.beginPath()
+  x.arc(128, 128, 126, 0, Math.PI * 2)
+  x.fill()
+  return (gen.gem = canvasTex(c))
 }
 function ringTex() {
   if (gen.ring) return gen.ring
@@ -132,7 +177,18 @@ function frameGlow(aspect, r) {
   return (gen[key] = { tex: canvasTex(c), padX: pad / w, padY: pad / h })
 }
 
+const wordCache = new Map()
 function wordTex(o) {
+  const key = JSON.stringify([o.text, o.lines, o.gap, o.out])
+  let r = wordCache.get(key)
+  if (!r) {
+    r = wordCanvas(o)
+    wordCache.set(key, r)
+  }
+  const tex = canvasTex(r.canvas)
+  return { ...r, tex }
+}
+function wordCanvas(o) {
   const lines = o.lines || [o.text]
   const SZ = 400
   const c0 = document.createElement('canvas').getContext('2d')
@@ -157,7 +213,7 @@ function wordTex(o) {
     return { l, total }
   })
   // fit very long words into a sane texture width
-  const fs = Math.min(SZ, (2300 / maxW) * SZ)
+  const fs = Math.min(SZ, (1300 / maxW) * SZ)
   const k = fs / SZ
   const capH = fs * 0.73
   const lh = capH * 1.12
@@ -197,7 +253,7 @@ function wordTex(o) {
       draw(p.right, startX + lw + p.sw * k)
     } else draw(p.l, startX)
   })
-  return { tex: canvasTex(c), W, H, textW: maxW * k, capH, slot }
+  return { canvas: c, W, H, textW: maxW * k, capH, slot }
 }
 
 /* ---------------- videos ---------------- */
@@ -268,6 +324,10 @@ const ptr = { x: 0, y: 0, tx: 0, ty: 0 }
 let gyro = { on: false, base: null }
 let flashEl = null
 let lastAspect = 0
+let dprCap = 1.5
+let dprNow = 1.5
+let ema = 0.016
+let sinceAdjust = 0
 let frameNo = 0
 let buildQueue = 0
 
@@ -282,7 +342,8 @@ const aspectOf = (k, isVid) => {
 const F = {}
 
 F.orb = (o, seg) => {
-  const m = new THREE.SpriteMaterial({ map: radialTex(), color: new THREE.Color(o.c), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: o.a })
+  const gem = o.s < 1.25 && !o.glass
+  const m = new THREE.SpriteMaterial({ map: gem ? gemTex() : glassTex(), color: new THREE.Color(o.c), transparent: true, depthWrite: false, opacity: o.a })
   const sp = new THREE.Sprite(m)
   const group = new THREE.Group()
   group.add(sp)
@@ -292,13 +353,14 @@ F.orb = (o, seg) => {
     ents: [{ m, base: o.a * 0.8, near: [3, 14] }],
     place() {
       const d = DW - o.z
-      group.position.set((o.pan || 0) * PANK * compW(DW) + o.X * compW(d), o.Y * visH(d), seg.Z + o.z)
+      group.position.set((o.pan || 0) * panBase(DW) + o.X * compW(d), o.Y * visH(d), seg.Z + o.z)
       const s = o.s * 0.5 * visH(d)
       sp.scale.set(s, s, 1)
     },
     update(c) {
-      sp.position.x = Math.sin(c.t * 0.25 + ph) * 0.8
-      sp.position.y = Math.cos(c.t * 0.2 + ph) * 0.6
+      const k = o.drift ? 1.6 : 1
+      sp.position.x = Math.sin(c.t * 0.25 + ph) * 0.8 * k
+      sp.position.y = Math.cos(c.t * 0.2 + ph) * 0.6 * k + (o.drift ? Math.sin(c.t * 0.11 + ph * 2) * 0.8 : 0)
     },
   }
 }
@@ -327,6 +389,7 @@ F.ring = (o, seg) => {
 
 F.word = (o, seg, ch, pill) => {
   const wt = wordTex(o)
+  wt.tex.userData.own = true
   const m = mkMat({ map: wt.tex, opacity: 1 })
   const mesh = new THREE.Mesh(unit, m)
   const group = new THREE.Group()
@@ -365,7 +428,9 @@ F.word = (o, seg, ch, pill) => {
       const planeW = (o.w * 0.88 * cwW * wt.W) / wt.textW
       const k = planeW / wt.W
       mesh.scale.set(planeW, wt.H * k, 1)
-      group.position.set((o.pan || 0) * PANK * compW(DW) + (o.X || 0) * cw, o.Y * visH(d), seg.Z + o.z)
+      const halfH = (wt.H * k) / visH(d) / 2
+      const wy = Math.min(o.Y, (view.aspect > 0.9 ? 0.4 : 0.46) - halfH * (view.aspect > 0.9 ? 0.9 : 0.8))
+      group.position.set((o.pan || 0) * panBase(DW) + (o.X || 0) * cw, wy * visH(d), seg.Z + o.z)
       group.rotation.z = o.rotZ || 0
       if (pillMesh) {
         const sx = (wt.slot.x0 + wt.slot.x1) / 2 - wt.W / 2
@@ -435,7 +500,7 @@ F.card = (o, seg, ch) => {
         const fg = frameGlow(asp, round)
         glow.scale.set(w * (1 + fg.padX * 2), h * (1 + fg.padY * 2), 1)
       }
-      group.position.set((o.pan || 0) * PANK * compW(DW) + o.X * compW(d), o.Y * visH(d), seg.Z + o.z)
+      group.position.set((o.pan || 0) * panBase(DW) + o.X * compW(d), o.Y * visH(d), seg.Z + o.z)
       group.rotation.set(0, o.rotY || 0, o.rotZ || 0)
       group._rot = [o.rotY || 0, o.rotZ || 0]
     },
@@ -451,6 +516,9 @@ F.cut = (o, seg, ch) => {
   const x0u = o.clipLeft ?? x0
   const group = new THREE.Group()
   const m = mkMat({ opacity: 1 })
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '#ifdef USE_MAP\ndiffuseColor.a *= smoothstep(0.0, 0.2, vMapUv.y);\n#endif\n#include <opaque_fragment>')
+  }
   let geo = unit
   const cl = o.clipLeft || 0
   if (cl > 0) {
@@ -485,7 +553,7 @@ F.cut = (o, seg, ch) => {
       const cx = (x0u + x1) / 2
       const sx = o.X * compW(d) - (cx - 0.5) * imgW
       const sy = o.Yb * vh + (y1 - 0.5) * imgH
-      group.position.set((o.pan || 0) * PANK * compW(DW), 0, seg.Z + o.z)
+      group.position.set((o.pan || 0) * panBase(DW), 0, seg.Z + o.z)
       mesh.scale.set(imgW * (1 - cl), imgH, 1)
       mesh.position.set(sx + (cl * imgW) / 2, sy, 0)
       halo.position.set(o.X * compW(d), o.Yb * vh + hh * vh * 0.5, -1.2)
@@ -506,8 +574,8 @@ const STRIP_CLIPS = ['oldhair', 'tt24', 'outfit', 'purple', 'scrubsvid', 'fleece
 F.strip = (o, seg, ch) => {
   const group = new THREE.Group()
   const ents = []
-  const FW = 3.0
-  const FH = 3.7
+  const FW = 2.6
+  const FH = 3.2
   const BRD = 0.62
   const GAP = 0.3
   const SW = FW + BRD * 2
@@ -540,6 +608,7 @@ F.strip = (o, seg, ch) => {
   bx.font = '600 20px "Inter Tight", Arial, sans-serif'
   bx.textAlign = 'center'
   const baseTex = canvasTex(bc)
+  baseTex.userData.own = true
   const N = 10
   for (let k = 0; k < N; k++) {
     const g = new THREE.Group()
@@ -549,7 +618,7 @@ F.strip = (o, seg, ch) => {
     base.renderOrder = RO + 1
     base.scale.set(SW, SH, 1)
     g.add(base)
-    ents.push({ m: bm, base: 1, near: [1.2, 4], item: g })
+    ents.push({ m: bm, base: 1, near: [3, 9], item: g })
     const gm = new THREE.MeshBasicMaterial({ map: frameGlow(SW / SH, 0.04).tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 })
     const gl = new THREE.Mesh(unit, gm)
     gl.position.z = -0.06
@@ -557,7 +626,7 @@ F.strip = (o, seg, ch) => {
     const fgl = frameGlow(SW / SH, 0.04)
     gl.scale.set(SW * (1 + fgl.padX * 2), SH * (1 + fgl.padY * 2), 1)
     g.add(gl)
-    ents.push({ m: gm, base: 0.45, near: [1.2, 4], item: g })
+    ents.push({ m: gm, base: 0.45, near: [3, 9], item: g })
     const keys = [
       { k: STRIP_PHOTOS[k % STRIP_PHOTOS.length], vid: false },
       { k: STRIP_CLIPS[k % STRIP_CLIPS.length], vid: true },
@@ -571,7 +640,7 @@ F.strip = (o, seg, ch) => {
       mesh.scale.set(FW, FH, 1)
       mesh.position.set(0, j === 0 ? SH / 2 - GAP - FH / 2 : -SH / 2 + GAP + FH / 2, 0.02)
       g.add(mesh)
-      const ent = { m: fm, base: 1, near: [1.2, 4], vid: f.vid ? vid(f.k) : null, poster: f.k, item: g }
+      const ent = { m: fm, base: 1, near: [3, 9], vid: f.vid ? vid(f.k) : null, poster: f.k, item: g }
       ents.push(ent)
       loadTex(f.vid ? posterUrl(f.k) : photoUrl(f.k), ch).then((t) => {
         if (ch.dead || !t) return
@@ -587,13 +656,15 @@ F.strip = (o, seg, ch) => {
     nx.fillStyle = '#ffb347'
     nx.font = '600 28px "Inter Tight", Arial, sans-serif'
     nx.fillText(`${11 + k}A  ▸  ${12 + k}`, 8, 34)
-    const nm = mkMat({ map: canvasTex(nc), opacity: 0.9 })
+    const numTex = canvasTex(nc)
+    numTex.userData.own = true
+    const nm = mkMat({ map: numTex, opacity: 0.9 })
     const nmesh = new THREE.Mesh(unit, nm)
     nmesh.renderOrder = RO + 3
     nmesh.scale.set(1.6, 0.3, 1)
     nmesh.position.set(-SW / 2 + 1.0, 0, 0.03)
     g.add(nmesh)
-    ents.push({ m: nm, base: 0.9, near: [1.2, 4], item: g })
+    ents.push({ m: nm, base: 0.9, near: [3, 9], item: g })
     g._k = k
     items.push(g)
     group.add(g)
@@ -607,7 +678,7 @@ F.strip = (o, seg, ch) => {
         const k = g._k
         const side = k % 2 ? 1 : -1
         const xo = Math.max(2.1, cwRef * 0.29)
-        g.position.set(side * xo + Math.sin(k * 2.1) * 0.5, Math.sin(k * 1.7) * 1.3, seg.Z - 4 - k * 5.4)
+        g.position.set(side * xo + Math.sin(k * 2.1) * 0.5, visH(13.5) * 0.17 + Math.sin(k * 1.7) * 0.7, seg.Z - 4 - k * 5.4)
         g.rotation.set(0, -side * (0.34 + Math.sin(k) * 0.08), side * 0.05 + Math.sin(k * 1.3) * 0.03)
         g._r = g.rotation.y
         g._y = g.position.y
@@ -675,6 +746,19 @@ function buildChapter(seg) {
     ch.group.add(ob.group)
     ch.objs.push(ob)
   }
+  // a few small bubbles drifting behind her, always at the edges so they never cross a face
+  if (seg.c.objs.some((o) => o.t === 'cut' || o.t === 'card' || o.t === 'word')) {
+    const r = (n) => { const x = Math.sin((seg.i + 1) * 91.7 + n * 37.1) * 43758.5453; return x - Math.floor(x) }
+    for (let n = 0; n < 3; n++) {
+      const side = n % 2 ? 1 : -1
+      const o = { t: 'orb', X: side * (0.34 + r(n) * 0.12), Y: -0.25 + r(n + 5) * 0.6, z: -9 - r(n + 9) * 8, s: n === 2 ? 0.5 : 0.28 + r(n + 3) * 0.14, c: n === 2 ? '#cfe6ff' : '#5f9bff', a: 0.85, pan: 0, drift: 1 }
+      const ob = F.orb(o, seg)
+      ob.o = o
+      ob.a = 1
+      ch.group.add(ob.group)
+      ch.objs.push(ob)
+    }
+  }
   ch.objs.forEach((ob) => ob.place())
   root.add(ch.group)
   return ch
@@ -686,7 +770,10 @@ function disposeChapter(ch) {
     if (n.isMesh || n.isPoints) {
       if (n.geometry && n.geometry !== unit) n.geometry.dispose()
       const ms = Array.isArray(n.material) ? n.material : [n.material]
-      ms.forEach((m) => m.dispose())
+      ms.forEach((m) => {
+        if (m.map && m.map.userData && m.map.userData.own) m.map.dispose()
+        m.dispose()
+      })
     }
   })
   releaseTex(ch)
@@ -706,13 +793,63 @@ export const WEBGL_OK = (() => {
   }
 })()
 
+let bgMat
+const BG_FRAG = `
+precision highp float;
+varying vec2 vUv;
+uniform float uT, uS, uA;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec2 uv = vUv;
+  vec2 p = vec2((uv.x - .5) * uA, uv.y - .5);
+  float t = uT * .05 + uS * .35;
+  // slow domain warp = the silky folds
+  vec2 q = p;
+  q += .16 * vec2(sin(p.y * 2.6 + t * 1.3 + 1.0), cos(p.x * 2.3 - t * 1.1));
+  q += .08 * vec2(sin(q.y * 5.0 - t * 1.7), cos(q.x * 4.6 + t * 1.4));
+  // base: royal blue at the bottom, azure up top
+  float g = smoothstep(-.62, .62, q.y + .06 * sin(q.x * 3.0 + t));
+  vec3 navy = vec3(.035, .09, .46);
+  vec3 cobalt = vec3(.085, .24, .86);
+  vec3 azure = vec3(.14, .52, .97);
+  vec3 sky = vec3(.46, .76, .99);
+  vec3 col = mix(navy, cobalt, smoothstep(0., .45, g));
+  col = mix(col, azure, smoothstep(.4, .9, g));
+  // light drifts through as two soft ribbons
+  float rib = sin(q.x * 2.1 + q.y * 3.2 - t * 2.0);
+  float band = smoothstep(.55, 1., rib) * smoothstep(.1, .85, g);
+  col = mix(col, sky, band * .42);
+  // one pale bloom that wanders (upper area, away from the text)
+  vec2 b1 = vec2(.34 * sin(t * .9 + 1.), .27 + .06 * cos(t * 1.3));
+  float d1 = length((p - b1) * vec2(.8, 1.1));
+  col += vec3(.30, .45, .30) * exp(-d1 * d1 * 9.) * .55;
+  // deep swell low and left so type always sits on dark
+  vec2 b2 = vec2(-.3 + .1 * cos(t), -.34);
+  float d2 = length((p - b2) * vec2(.7, 1.));
+  col = mix(col, navy * .8, exp(-d2 * d2 * 5.) * .55);
+  // tiny grain to stop banding, like the soft-print references
+  col += (hash(gl_FragCoord.xy + fract(uT)) - .5) * .028;
+  gl_FragColor = vec4(col, 1.);
+}`
 export function createEngine(canvas, { flash } = {}) {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' })
   renderer.setClearColor(BG, 1)
   renderer.outputColorSpace = THREE.SRGBColorSpace
   scene = new THREE.Scene()
-  scene.fog = new THREE.Fog(BG, 22, 120)
+  scene.fog = new THREE.Fog(BG, 30, 140)
   camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 400)
+  bgMat = new THREE.ShaderMaterial({
+    uniforms: { uT: { value: 0 }, uS: { value: 0 }, uA: { value: 1 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 1.0, 1.0); }',
+    fragmentShader: BG_FRAG,
+    depthTest: false,
+    depthWrite: false,
+    fog: false,
+  })
+  const bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat)
+  bgMesh.frustumCulled = false
+  bgMesh.renderOrder = -1000
+  scene.add(bgMesh)
   camera.rotation.order = 'YXZ'
   root = new THREE.Group()
   scene.add(root)
@@ -724,7 +861,7 @@ export function createEngine(canvas, { flash } = {}) {
   const zEnd = last.Z - 60
   const pos = new Float32Array(N * 3)
   const col = new Float32Array(N * 3)
-  const cA = new THREE.Color(0x7fa6ff)
+  const cA = new THREE.Color(0xbfdcff)
   const cB = new THREE.Color(0xffffff)
   for (let i = 0; i < N; i++) {
     pos[i * 3] = (Math.random() - 0.5) * 34
@@ -759,7 +896,8 @@ export function createEngine(canvas, { flash } = {}) {
       view.w = w
       view.h = h
       view.aspect = w / h
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75))
+      dprNow = Math.min(window.devicePixelRatio || 1, dprCap)
+      renderer.setPixelRatio(dprNow)
       renderer.setSize(w, h, false)
       camera.aspect = view.aspect
       camera.updateProjectionMatrix()
@@ -817,6 +955,8 @@ export function createEngine(canvas, { flash } = {}) {
             })
         )
       )
+      // draw every giant word now, so nothing has to be drawn while she scrolls
+      for (const c of CHAPTERS) for (const o of c.objs) if (o.t === 'word') { wordTex(o).tex.dispose(); await new Promise((r) => setTimeout(r, 0)) }
       // first two chapters ready, shaders compiled
       for (let i = 0; i < 2; i++) built.set(i, buildChapter(SEGS[i]))
       try {
@@ -843,6 +983,17 @@ export function createEngine(canvas, { flash } = {}) {
 
     frame(sc, t, dt) {
       frameNo++
+      ema += (dt - ema) * 0.05
+      sinceAdjust++
+      if (sinceAdjust > 90) {
+        sinceAdjust = 0
+        const want = ema > 0.026 ? Math.max(0.85, dprNow - 0.25) : ema < 0.0185 ? Math.min(Math.min(window.devicePixelRatio || 1, dprCap), dprNow + 0.25) : dprNow
+        if (Math.abs(want - dprNow) > 0.01) {
+          dprNow = want
+          renderer.setPixelRatio(dprNow)
+          renderer.setSize(view.w, view.h, false)
+        }
+      }
       const cam = cameraAt(sc)
       const seg = cam.seg
       const cur = seg.i
@@ -863,7 +1014,7 @@ export function createEngine(canvas, { flash } = {}) {
       ptr.y += (ptr.ty - ptr.y) * Math.min(1, dt * 3)
 
       const cw0 = compW(DW)
-      let cx = cam.x * cw0 + ptr.x * cw0 * 0.045
+      let cx = (cam.x / PANK) * panBase(DW) + cam.xc * cw0 + ptr.x * cw0 * 0.045
       let cy = cam.y * visH(DW) + ptr.y * cw0 * 0.03
       let roll = cam.roll
       if (seg.c.sway) {
@@ -880,10 +1031,14 @@ export function createEngine(canvas, { flash } = {}) {
         camera.fov = fov
         camera.updateProjectionMatrix()
       }
-      if (flashEl) flashEl.style.opacity = cam.flash.toFixed(3)
+      if (flashEl) {
+        flashEl.style.opacity = cam.flash.toFixed(3)
+        flashEl.style.visibility = cam.flash > 0.004 ? 'visible' : 'hidden'
+      }
 
       const ctx = { t, dt }
       const wanted = new Set()
+      const cand = []
       for (const [i, ch] of built) {
         const curBlock = i === cur ? blockIndex(seg, cam.travel > 0 ? 0.999 : cam.p) : i < cur ? 99 : 0
         ch.group.visible = i === cur || (i === cur + 1 && cam.travel > 0.01)
@@ -909,7 +1064,7 @@ export function createEngine(canvas, { flash } = {}) {
             e.m.opacity = a
             if (e.vid) {
               const v = e.vid
-              if (a > 0.02 && d < 48 && d > -2) wanted.add(v)
+              if (a > 0.02 && d < 48 && d > -2) cand.push([d, v])
               if (v.ready && e.m.map !== v.tex) {
                 e.m.map = v.tex
                 e.m.needsUpdate = true
@@ -919,6 +1074,8 @@ export function createEngine(canvas, { flash } = {}) {
           ob.update && ob.update(ctx)
         }
       }
+      cand.sort((p, q) => p[0] - q[0])
+      for (let i = 0; i < cand.length && wanted.size < 3; i++) wanted.add(cand[i][1])
       // clips only play while someone can see them
       if (frameNo % 6 === 0) {
         vids.forEach((v) => {
@@ -935,6 +1092,9 @@ export function createEngine(canvas, { flash } = {}) {
           } else if (!v.el.paused) v.el.pause()
         })
       }
+      bgMat.uniforms.uT.value = t
+      bgMat.uniforms.uS.value = sc * 0.0016
+      bgMat.uniforms.uA.value = view.aspect
       renderer.render(scene, camera)
     },
     destroy() {

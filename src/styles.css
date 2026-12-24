@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  --bg: #040716;
+  --bg: #0d2a9a;
   --ice: #f1f5ff;
   --soft: rgba(225, 236, 255, 0.7);
   --line: rgba(190, 212, 255, 0.38);
@@ -21,38 +21,33 @@ em { font-style: italic; }
 
 /* ---------- the world ---------- */
 #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; background: var(--bg); }
-.fallback { position: fixed; inset: 0; z-index: 0; background: radial-gradient(70% 55% at 50% 60%, rgba(42, 86, 255, 0.55), transparent 70%), var(--bg); }
+.fallback { position: fixed; inset: 0; z-index: 0; background: radial-gradient(60% 40% at 70% 18%, rgba(140, 205, 255, 0.7), transparent 70%), linear-gradient(to bottom, #2a8ff0, #1a46d8 55%, #0a1a70); }
 .veil { position: fixed; inset: 0; z-index: 5; pointer-events: none;
-  background: linear-gradient(to top, rgba(2, 5, 20, 0.7) 0, rgba(2, 5, 20, 0.32) 26%, transparent 48%),
-    radial-gradient(120% 95% at 50% 45%, transparent 58%, rgba(2, 4, 16, 0.55) 100%); }
-.flash { position: fixed; inset: 0; z-index: 12; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: linear-gradient(to top, rgba(6, 18, 92, 0.72) 0, rgba(6, 18, 92, 0.42) 26%, rgba(6, 18, 92, 0.16) 46%, transparent 64%),
+    radial-gradient(125% 100% at 50% 45%, transparent 62%, rgba(4, 12, 70, 0.4) 100%); }
+.flash { position: fixed; inset: 0; z-index: 12; pointer-events: none; opacity: 0;
   background: radial-gradient(circle at 50% 50%, rgba(170, 205, 255, 0.95), rgba(60, 100, 255, 0.5) 55%, transparent 100%); }
 .spacer { width: 1px; pointer-events: none; }
 .ruler { position: fixed; left: -9px; top: 0; width: 1px; height: 100svh; visibility: hidden; pointer-events: none; }
 .layer { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
-.grain {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  pointer-events: none;
-  opacity: 0.1;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 
 
 /* ---------- the words ---------- */
 .blk { position: absolute; inset: 0; display: flex; visibility: hidden; align-items: flex-end;
-  padding: 0 max(24px, env(safe-area-inset-left)) calc(7svh + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-right)); }
+  padding: 0 max(24px, env(safe-area-inset-left)) calc(15svh + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-right)); }
 .blk.pos-c { align-items: center; justify-content: center; text-align: center; padding-bottom: env(safe-area-inset-bottom); }
 .blk.pos-t { align-items: flex-start; padding-top: calc(12svh + env(safe-area-inset-top)); }
 .blk p { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; max-width: 14em; text-wrap: balance; color: var(--ice);
-  text-shadow: 0 2px 26px rgba(0, 8, 40, 0.8), 0 0 2px rgba(0, 8, 40, 0.5); will-change: transform, opacity; }
+  text-shadow: 0 2px 24px rgba(4, 16, 90, 0.75), 0 0 2px rgba(4, 16, 90, 0.4); will-change: transform, opacity; }
 .blk.s0 p { font-size: clamp(3.3rem, 15vw, 5.3rem); line-height: 0.95; }
 .blk.s1 p { font-size: clamp(2.7rem, 12.2vw, 4.3rem); line-height: 0.98; }
 .blk.s2 p { font-size: clamp(2.2rem, 9.4vw, 3.3rem); line-height: 1; }
 .blk.s3 p { font-size: clamp(1.75rem, 7.5vw, 2.6rem); line-height: 1.04; }
 .blk.s4 p { font-size: clamp(1.5rem, 6.3vw, 2.2rem); line-height: 1.07; }
+.blk p { position: relative; isolation: isolate; }
+.blk p::before { content: ''; position: absolute; inset: -0.9em -0.7em; z-index: -1; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(6, 20, 100, 0.55) 0%, rgba(6, 20, 100, 0.3) 48%, rgba(6, 20, 100, 0) 74%); }
+.blk.glass p::before, .blk .hero::before { display: none; }
 .blk p .em, .blk p em { font-style: italic; color: #d4e3ff; text-shadow: 0 0 24px rgba(90, 140, 255, 0.95), 0 2px 26px rgba(0, 8, 40, 0.8); }
 .w { display: inline-block; white-space: nowrap; }
 .st-mask .w { overflow: hidden; padding: 0.04em 0.06em 0.16em; margin: -0.04em -0.06em -0.16em; vertical-align: bottom; }
@@ -60,8 +55,8 @@ em { font-style: italic; }
 .c { display: inline-block; }
 .caret { display: inline-block; width: 0.055em; height: 0.82em; margin-left: 0.07em; background: var(--ice); vertical-align: -0.06em; animation: blink 0.8s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-.blk.glass p { padding: calc(var(--s) * 5) calc(var(--s) * 6); border-radius: calc(var(--s) * 5); background: rgba(16, 32, 90, 0.42);
-  border: 1px solid rgba(200, 220, 255, 0.28); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+.blk.glass p { padding: calc(var(--s) * 5) calc(var(--s) * 6); border-radius: calc(var(--s) * 5); background: rgba(12, 36, 130, 0.5);
+  border: 1px solid rgba(200, 220, 255, 0.28); 
   box-shadow: 0 0 40px rgba(50, 100, 255, 0.28); text-shadow: none; font-size: clamp(1.6rem, 6.9vw, 2.3rem); line-height: 1.08; }
 .blk .hero { font-size: clamp(3.3rem, 17vw, 5.6rem); line-height: 0.92; max-width: none; }
 .nx { display: inline-block; overflow: hidden; vertical-align: bottom; white-space: nowrap; max-width: 0; opacity: 0; }
@@ -87,7 +82,7 @@ em { font-style: italic; }
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--bg);
+  background: linear-gradient(to bottom, #2b8cf0 0%, #1b49da 52%, #0b1c78 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -105,7 +100,7 @@ em { font-style: italic; }
   height: 150vmax;
   margin: -75vmax 0 0 -75vmax;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(42, 86, 255, 0.75), rgba(42, 86, 255, 0.28) 38%, transparent 100%);
+  background: radial-gradient(closest-side, rgba(150, 210, 255, 0.55), rgba(110, 175, 255, 0.2) 38%, transparent 100%);
   animation: breathe 6s ease-in-out infinite;
 }
 @keyframes breathe {
@@ -204,7 +199,7 @@ em { font-style: italic; }
 
 
 @media (min-width: 900px) and (min-aspect-ratio: 6/5) {
-  .blk { justify-content: center; text-align: center; padding-bottom: 8svh; }
+  .blk { justify-content: center; text-align: center; padding-bottom: 12svh; }
   .blk p { max-width: 20em; }
   .blk.s0 p { font-size: min(8.6vw, 17svh); }
   .blk.s1 p { font-size: min(6vw, 12svh); }
