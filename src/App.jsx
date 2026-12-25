@@ -53,8 +53,6 @@ export default function App() {
     window.addEventListener('resize', onResize)
 
     window.__tl = { TOTAL, SEGS: SEGS.map((x) => ({ id: x.c.id, start: x.start, dwell: x.dwell, B: x.c.blocks.length })) }
-    const voiceSeg = SEGS.find((s) => s.c.voice)
-    let voicePlayed = false
     let scS = null
     const tick = (time, dtMs) => {
       l.raf(time * 1000)
@@ -67,15 +65,6 @@ export default function App() {
       engine && engine.frame(sc, time, dt)
       text.update(sc)
       window.__sc = sc
-      if (CONFIG.voice && voiceSeg) {
-        if (!voicePlayed && sc > voiceSeg.start + 20 && sc < voiceSeg.dwellEnd) {
-          voicePlayed = true
-          audio.playVoice()
-        } else if (voicePlayed && sc < voiceSeg.start - 40) {
-          voicePlayed = false
-          audio.stopVoice()
-        }
-      }
     }
     gsap.ticker.add(tick)
     gsap.ticker.lagSmoothing(0)
@@ -103,7 +92,7 @@ export default function App() {
 
   const begin = () => {
     if (phase !== 'ready') return
-    audio.unlock() // has to run inside the tap
+    audio.playVoice() // starts with the show; has to run inside the tap
     eng.current && eng.current.unlockVideos()
     eng.current && eng.current.enableGyro()
     const root = document.documentElement

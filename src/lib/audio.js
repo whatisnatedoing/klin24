@@ -1,4 +1,4 @@
-// No soundtrack. The only audio is the voice-note compilation (CONFIG.voice), played once in its own scene.
+// No soundtrack. The only audio is the voice-note compilation (CONFIG.voice), played once from the moment she taps Open.
 import { CONFIG } from '../data/config.js'
 import { url } from '../data/manifest.js'
 
@@ -30,6 +30,7 @@ export const audio = {
       })
   },
   playVoice() {
+    init()
     if (!voice) return
     voice.muted = muted
     voice.currentTime = 0
